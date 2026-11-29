@@ -15,10 +15,10 @@ quiz=function(s,qz){
  if(qz[3]){ids.sort(()=>Math.random()-.5);ids=ids.slice(0,qz[3])}
  const items=ids.map(i=>{const m=bank[i],o=m.slice(1).map((x,j)=>[x,j===0]).sort(()=>Math.random()-.5);return{q:m[0],o}});
  const N=items.length,PER=qz[5],ans=items.map(()=>-1),tok={},rq=qz.slice();rq[4]=0;
- let cur=0,dl=0,iv=0,fin=false,questionStarted=0,totalSpent=0;QTOK=tok;
+ let cur=0,dl=0,iv=0,fin=false;QTOK=tok;
  const fmt=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
- const finish=()=>{if(fin)return;totalSpent+=Math.min(PER,Math.max(0,Math.floor((Date.now()-questionStarted)/1000)));rq[6]=totalSpent;fin=true;clearInterval(iv);QTOK=null;result(s,rq,items,ans,-1)};
- const next=()=>{totalSpent+=Math.min(PER,Math.max(0,Math.floor((Date.now()-questionStarted)/1000)));if(cur>=N-1){fin=true;clearInterval(iv);QTOK=null;rq[6]=totalSpent;result(s,rq,items,ans,-1);return}cur++;draw()};
+ const finish=()=>{if(fin)return;fin=true;clearInterval(iv);QTOK=null;result(s,rq,items,ans,-1)};
+ const next=()=>{if(cur>=N-1){finish();return}cur++;draw()};
  const tick=()=>{if(QTOK!==tok||!document.getElementById("qt")){clearInterval(iv);return}
   const left=Math.max(0,Math.ceil((dl-Date.now())/1000)),e=document.getElementById("qt");
   e.textContent="⏱ "+fmt(left);e.classList.toggle("low",left<=20);
@@ -30,7 +30,7 @@ quiz=function(s,qz){
   <div class="msg" style="margin-top:8px">عند الانتقال أو انتهاء وقت السؤال لا يمكن الرجوع إليه.</div>`,()=>{clearInterval(iv);QTOK=null;quizList(s)});
   app.querySelectorAll(".q label").forEach(l=>l.onclick=()=>{ans[cur]=+l.dataset.j;app.querySelectorAll(".q label").forEach((x,j)=>x.classList.toggle("sel",j===ans[cur]))});
   document.getElementById("nx").onclick=()=>{if(ans[cur]<0&&!confirm("لم تجب عن هذا السؤال. هل تريد الانتقال؟"))return;next()};
-  questionStarted=Date.now();dl=questionStarted+PER*1000;clearInterval(iv);iv=setInterval(tick,500);window.scrollTo(0,0)};
+  dl=Date.now()+PER*1000;clearInterval(iv);iv=setInterval(tick,500);window.scrollTo(0,0)};
  draw();
 };
 
@@ -51,15 +51,4 @@ viewer=function(f,back){
   page(`<h2>📄 ${esc(f.name)}</h2><iframe src="${u}/preview" allow="autoplay" loading="lazy" style="width:100%;height:78vh;border:0;border-radius:12px;background:#fff"></iframe><a class="opt" href="${u}/view" target="_blank" rel="noopener" style="margin-top:10px">↗️ فتح في Google Drive<small>لو لم يظهر الملف</small></a><a class="opt" href="https://drive.google.com/uc?export=download&id=${f.drive}" target="_blank" rel="noopener">⬇️ تحميل الملف<small>PDF</small></a>`,back);return}
  if(!f||!f.vid)return _chViewer0(f,back);
  page(`<h2>🎬 ${esc(f.name)}</h2><video controls playsinline preload="metadata" style="width:100%;max-height:78vh;border-radius:12px;background:#0a3b32" src="${f.vid}"></video><a class="opt" href="${f.vid}" download style="margin-top:10px">⬇️ تحميل الفيديو<small>MP4</small></a><p class="msg">الفيديو صامت بدون تعليق صوتي، والشرح مكتوب على الشاشة. يمكنك إيقافه عند أي خطوة.</p>`,back);
-};
-
-/* إظهار الزمن الكلي المستغرق في نتيجة اختبار الكيمياء (مجموع زمن الأسئلة) */
-const _chemResultWithTotalTime = result;
-result = function(s,qz,items,ans,left){
-  _chemResultWithTotalTime(s,qz,items,ans,left);
-  if(s===CHS && Number.isFinite(qz[6])){
-    const total=qz[6],mm=Math.floor(total/60),ss=String(total%60).padStart(2,"0");
-    const host=document.querySelector(".score");
-    if(host){const note=document.createElement("div");note.className="msg";note.style.cssText="margin:8px 0;color:var(--ink);font-weight:bold";note.textContent="⏱ الزمن الكلي المستغرق في الاختبار: "+mm+":"+ss+" (مجموع أزمنة الإجابة عن الأسئلة)";host.insertAdjacentElement("afterend",note);}
-  }
 };
