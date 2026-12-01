@@ -4,6 +4,13 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:page(botany|animal|chemistry|crops|economics|computer|math|planner|timer|leaderboard|challenge-final|demo).html",
+      "destination": "/legacy/:page.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/legacy/assets/:path*", "destination": "/legacy/assest/:path*" }
   ]
